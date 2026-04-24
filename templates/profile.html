@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile.user.username }} — CPHub{% endblock %}
+
+{% block content %}
+<div class="profile-wrap">
+
+  <div class="profile-header">
+    {% if profile.avatar_url %}
+      <img src="{{ profile.avatar_url }}" class="profile-avatar" alt="avatar">
+    {% else %}
+      <div class="profile-avatar-placeholder">{{ profile.user.username|first|upper }}</div>
+    {% endif %}
+
+    <div class="profile-info">
+      <div class="profile-top">
+        <div>
+          <h1 class="profile-username">{{ profile.user.username }}</h1>
+          {% if profile.cf_handle %}
+            <a href="https://codeforces.com/profile/{{ profile.cf_handle }}" target="_blank" class="profile-cf-link">
+              @{{ profile.cf_handle }} ↗
+            </a>
+          {% endif %}
+        </div>
+        {% if request.user != profile.user and request.user.is_authenticated %}
+          <form method="POST" action="{% url 'follow_user' profile.user.username %}">
+            {% csrf_token %}
+            {% if is_following %}
+              <button type="submit" class="btn btn-danger">Unfollow</button>
+            {% else %}
+              <button type="submit" class="btn btn-primary">Follow</button>
+            {% endif %}
+          </form>
+        {% elif request.user == profile.user %}
+          <a href="{% url 'edit_profile' %}" class="btn btn-outline">Edit Profile</a>
+        {% endif %}
+      </div>
+
+      <div class="profile-counts">
+        <span class="profile-count-item"><strong>{{ followers_count }}</strong> Followers</span>
+        <span class="profile-count-item"><strong>{{ following_count }}</strong> Following</span>
+        {% if cf_data %}<span class="profile-count-item"><strong>{{ cf_data.contests }}</strong> Contests</span>{% endif %}
+      </div>
+
+      {% if profile.bio %}<p class="profile-bio">{{ profile.bio }}</p>{% endif %}
+
+      <div class="profile-meta">
+        {% if profile.university %}<span class="meta-item">🎓 {{ profile.university }}</span>{% endif %}
+        {% if profile.github %}<a href="{{ profile.github }}" target="_blank" class="meta-item meta-link">GitHub ↗</a>{% endif %}
+        {% if profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank" class="meta-item meta-link">LinkedIn ↗</a>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if cf_data %}
+  <div class="stats-grid" style="margin-bottom:40px;">
+    <div class="stat-card"><span class="stat-card-label">Current Rating</span><span class="stat-card-value primary">{{ cf_data.current_rating }}</span></div>
+    <div class="stat-card"><span class="stat-card-label">Max Rating</span><span class="stat-card-value cyan">{{ cf_data.max_rating }}</span></div>
+    <div class="stat-card"><span class="stat-card-label">Problems Solved</span><span class="stat-card-value">{{ cf_data.problems_solved }}</span></div>
+    <div class="stat-card"><span class="stat-card-label">Contests</span><span class="stat-card-value">{{ cf_data.contests }}</span></div>
+    <div class="stat-card"><span class="stat-card-label">Rank</span><span class="stat-card-value">{{ cf_data.rank|title }}</span></div>
+    <div class="stat-card"><span class="stat-card-label">Max Rank</span><span class="stat-card-value">{{ cf_data.max_rank|title }}</span></div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">// PROBLEMS BY RATING</div>
+    <canvas id="ratingDistChart"></canvas>
+  </div>
+
+  {% if history %}
+  <div class="section-label" style="margin-bottom:16px;">// RECENT CONTESTS</div>
+  <table class="lb-table">
+    <thead>
+      <tr><th>Contest</th><th>Rank</th><th>Change</th><th>New Rating</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      {% for c in history %}
+      <tr>
+        <td style="max-width:300px;">{{ c.contest_name }}</td>
+        <td><span class="rank-num">#{{ c.rank }}</span></td>
+        <td>{% if c.change >= 0 %}<span class="delta-up">▲ +{{ c.change }}</span>{% else %}<span class="delta-down">▼ {{ c.change }}</span>{% endif %}</td>
+        <td><span class="rating-val primary">{{ c.new_rating }}</span></td>
+        <td style="color:var(--muted);font-size:12px;">{{ c.date|date:"M d, Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state"><p>No Codeforces data linked yet.</p></div>
+  {% endif %}
+
+</div>
+
+<script id="ratingData" type="application/json">{{ rating_dist_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const raw    = JSON.parse(document.getElementById('ratingData').textContent);
+  const labels = raw.map(d => d.rating);
+  const data   = raw.map(d => d.count);
+
+  if (data.length) {
+    const ctx = document.getElementById('ratingDistChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Problems Solved',
+          data: data,
+          backgroundColor: labels.map(r => {
+            if (r >= 3000) return 'rgba(239,68,68,0.8)';
+            if (r >= 2600) return 'rgba(239,68,68,0.6)';
+            if (r >= 2400) return 'rgba(251,146,60,0.8)';
+            if (r >= 2100) return 'rgba(251,146,60,0.6)';
+            if (r >= 1900) return 'rgba(251,146,60,0.4)';
+            if (r >= 1600) return 'rgba(79,142,247,0.8)';
+            if (r >= 1400) return 'rgba(139,92,246,0.8)';
+            if (r >= 1200) return 'rgba(34,197,94,0.8)';
+            return 'rgba(100,116,139,0.6)';
+          }),
+          borderRadius: 4,
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0f1724',
+            borderColor: '#1e2d45',
+            borderWidth: 1,
+            titleColor: '#e2e8f0',
+            bodyColor: '#64748b',
+            padding: 10,
+            callbacks: {
+              title: items => `Rating: ${items[0].label}`,
+              label: item  => `Solved: ${item.raw}`,
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: '#64748b', font: { family: 'Space Mono', size: 10 } },
+            grid:  { color: '#1e2d45' },
+          },
+          y: {
+            ticks: { color: '#64748b', font: { family: 'Space Mono', size: 10 } },
+            grid:  { color: '#1e2d45' },
+            beginAtZero: true,
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

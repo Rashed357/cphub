@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Notifications — CPHub{% endblock %}
+
+{% block content %}
+<div class="notif-wrap">
+
+  <div class="notif-header">
+    <div>
+      <div class="section-label">// INBOX</div>
+      <h1 style="font-size:28px;font-weight:800;letter-spacing:-0.5px;">Notifications</h1>
+    </div>
+    {% if notifications %}
+    <form method="POST" action="{% url 'mark_all_read' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline">Mark All Read</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if notifications %}
+  <div class="notif-list">
+    {% for n in notifications %}
+    <div class="notif-item {% if not n.is_read %}unread{% endif %}">
+      <div class="notif-icon">
+        {% if n.notif_type == 'follow' %}👤
+        {% elif n.notif_type == 'contest' %}🏆
+        {% elif n.notif_type == 'rating' %}📈
+        {% else %}🎯{% endif %}
+      </div>
+      <div class="notif-msg">
+        {{ n.message }}
+        {% if n.sender %}
+          — <a href="{% url 'user_profile' n.sender.username %}" style="color:var(--primary);">{{ n.sender.username }}</a>
+        {% endif %}
+      </div>
+      <div class="notif-time">{{ n.created_at|date:"M d, Y" }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><p>No notifications yet.</p></div>
+  {% endif %}
+
+</div>
+{% endblock %}

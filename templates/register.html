@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Register — CPHub{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h2>Create Account</h2>
+    <p>Join the CP community. Connect your Codeforces handle after signup.</p>
+    {% if form.non_field_errors %}
+      <div class="error-box">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="error">{{ form.username.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div class="error">{{ form.email.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        {{ form.password1 }}
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}<div class="error">{{ form.password2.errors }}</div>{% endif %}
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+    </form>
+    <div class="auth-footer">Already have an account? <a href="{% url 'login' %}">Login</a></div>
+  </div>
+</div>
+{% endblock %}

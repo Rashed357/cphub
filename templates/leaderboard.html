@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard — CPHub{% endblock %}
+
+{% block content %}
+<div class="leaderboard-wrap">
+
+  <div class="section-label">// STANDINGS</div>
+  <h1 class="section-title lb-title">Leaderboard</h1>
+
+  <div class="lb-controls">
+    <div class="tab-bar">
+      <a href="?tab=global" class="tab-btn {% if tab == 'global' %}active{% endif %}">Global</a>
+      <a href="?tab=following" class="tab-btn {% if tab == 'following' %}active{% endif %}">Following</a>
+      <a href="?tab=university" class="tab-btn {% if tab == 'university' %}active{% endif %}">University</a>
+    </div>
+    {% if tab == 'university' %}
+    <form method="GET">
+      <input type="hidden" name="tab" value="university">
+      <input type="text" name="university" value="{{ uni }}" placeholder="Search university..." class="uni-search">
+      <button type="submit" class="btn btn-primary" style="margin-left:8px;">Search</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if profiles %}
+  <table class="lb-table">
+    <thead>
+      <tr><th>#</th><th>Coder</th><th>Max Rating</th><th>Current</th><th>Rank</th><th>Contests</th></tr>
+    </thead>
+    <tbody>
+      {% for profile in profiles %}
+      <tr>
+        <td>
+          <span class="rank-num {% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% endif %}">
+            {{ forloop.counter }}
+          </span>
+        </td>
+        <td>
+          <div class="user-cell">
+            {% if profile.avatar_url %}
+              <img src="{{ profile.avatar_url }}" class="avatar sm" style="object-fit:cover;" alt="">
+            {% else %}
+              <div class="avatar avatar-a sm">{{ profile.user.username|first|upper }}</div>
+            {% endif %}
+            <div>
+              <div class="user-handle">
+                <a href="{% url 'user_profile' profile.user.username %}" style="color:inherit;">{{ profile.user.username }}</a>
+              </div>
+              {% if profile.university %}<div class="user-uni">{{ profile.university }}</div>{% endif %}
+            </div>
+          </div>
+        </td>
+        <td><span class="rating-val primary">{{ profile.cf_data.max_rating }}</span></td>
+        <td><span class="rating-val">{{ profile.cf_data.current_rating }}</span></td>
+        <td>
+          {% with rank=profile.cf_data.rank %}
+            {% if rank == 'legendary grandmaster' or rank == 'international grandmaster' or rank == 'grandmaster' %}
+              <span class="rank-badge grandmaster">{{ rank|title }}</span>
+            {% elif rank == 'international master' or rank == 'master' %}
+              <span class="rank-badge master">{{ rank|title }}</span>
+            {% elif rank == 'candidate master' %}
+              <span class="rank-badge candidate">{{ rank|title }}</span>
+            {% elif rank == 'expert' %}
+              <span class="rank-badge expert">{{ rank|title }}</span>
+            {% elif rank == 'specialist' %}
+              <span class="rank-badge specialist">{{ rank|title }}</span>
+            {% else %}
+              <span class="rank-badge newbie">{{ rank|title }}</span>
+            {% endif %}
+          {% endwith %}
+        </td>
+        <td style="color:var(--muted);font-family:var(--mono);font-size:13px;">{{ profile.cf_data.contests }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <p>{% if tab == 'following' %}You are not following anyone yet.{% elif tab == 'university' %}No coders found for that university.{% else %}No coders registered yet.{% endif %}</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

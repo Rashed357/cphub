@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile — CPHub{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card" style="max-width:560px;">
+    <h2>Edit Profile</h2>
+    <p>Set your Codeforces handle to sync your stats automatically.</p>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Codeforces Handle</label>
+        {{ form.cf_handle }}
+      </div>
+      <div class="form-group">
+        <label>University</label>
+        {{ form.university }}
+      </div>
+      <div class="form-group">
+        <label>Bio</label>
+        {{ form.bio }}
+      </div>
+      <div class="form-group">
+        <label>GitHub</label>
+        {{ form.github }}
+      </div>
+      <div class="form-group">
+        <label>LinkedIn</label>
+        {{ form.linkedin }}
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Save & Sync</button>
+    </form>
+    <div class="auth-footer"><a href="{% url 'dashboard' %}">← Back to Dashboard</a></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Compare — CPHub{% endblock %}
+
+{% block content %}
+<div class="compare-wrap">
+
+  <div class="section-label">// COMPARE</div>
+  <h1 class="section-title lb-title">Head-to-Head</h1>
+
+  <form method="GET">
+    <div class="compare-inputs">
+      <div class="form-group">
+        <label>Handle 1</label>
+        <input type="text" name="h1" value="{{ h1 }}" placeholder="e.g. tourist" class="uni-search" style="width:100%;">
+      </div>
+      <div class="form-group">
+        <label>Handle 2</label>
+        <input type="text" name="h2" value="{{ h2 }}" placeholder="e.g. Um_nik" class="uni-search" style="width:100%;">
+      </div>
+      <button type="submit" class="btn btn-primary btn-large">Compare</button>
+    </div>
+  </form>
+
+  {% if user1 and user2 %}
+
+  <div class="compare-results">
+    <div class="compare-user-card">
+      <h3 style="color:var(--primary);">{{ user1.handle }}</h3>
+      <div class="rank-label">{{ user1.rank|title }}</div>
+      <div class="compare-stat-row"><span class="s-label">Current Rating</span><span class="s-val" style="color:var(--primary);">{{ user1.rating|default:0 }}</span></div>
+      <div class="compare-stat-row"><span class="s-label">Max Rating</span><span class="s-val">{{ user1.maxRating|default:0 }}</span></div>
+      <div class="compare-stat-row"><span class="s-label">Contribution</span><span class="s-val">{{ user1.contribution|default:0 }}</span></div>
+    </div>
+    <div class="compare-user-card">
+      <h3 style="color:var(--cyan);">{{ user2.handle }}</h3>
+      <div class="rank-label">{{ user2.rank|title }}</div>
+      <div class="compare-stat-row"><span class="s-label">Current Rating</span><span class="s-val" style="color:var(--cyan);">{{ user2.rating|default:0 }}</span></div>
+      <div class="compare-stat-row"><span class="s-label">Max Rating</span><span class="s-val">{{ user2.maxRating|default:0 }}</span></div>
+      <div class="compare-stat-row"><span class="s-label">Contribution</span><span class="s-val">{{ user2.contribution|default:0 }}</span></div>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">// RATING HISTORY</div>
+    <canvas id="dualChart"></canvas>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">// TAG RADAR</div>
+    <canvas id="radarChart"></canvas>
+  </div>
+
+  {% if shared_contests %}
+  <div class="section-label" style="margin-bottom:16px;">// SHARED CONTESTS</div>
+  <table class="lb-table">
+    <thead>
+      <tr><th>Contest</th><th>{{ h1 }} Rank</th><th>{{ h2 }} Rank</th><th>Winner</th></tr>
+    </thead>
+    <tbody>
+      {% for c in shared_contests %}
+      <tr>
+        <td style="max-width:300px;font-size:13px;">{{ c.name }}</td>
+        <td><span class="rank-num">#{{ c.rank1 }}</span></td>
+        <td><span class="rank-num">#{{ c.rank2 }}</span></td>
+        <td>
+          {% if c.r1_won %}
+            <span style="color:var(--primary);font-family:var(--mono);font-size:12px;">{{ h1 }}</span>
+          {% else %}
+            <span style="color:var(--cyan);font-family:var(--mono);font-size:12px;">{{ h2 }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <script id="r1data" type="application/json">{{ rating1_json|safe }}</script>
+  <script id="r2data" type="application/json">{{ rating2_json|safe }}</script>
+  <script id="radar1" type="application/json">{{ radar1_json|safe }}</script>
+  <script id="radar2" type="application/json">{{ radar2_json|safe }}</script>
+  <script id="topTags" type="application/json">{{ top_tags|safe }}</script>
+
+  {% elif h1 and h2 %}
+  <div class="empty-state"><p>One or both handles not found on Codeforces.</p></div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if user1 and user2 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  const r1   = JSON.parse(document.getElementById('r1data').textContent);
+  const r2   = JSON.parse(document.getElementById('r2data').textContent);
+  const rad1 = JSON.parse(document.getElementById('radar1').textContent);
+  const rad2 = JSON.parse(document.getElementById('radar2').textContent);
+  const tags = JSON.parse(document.getElementById('topTags').textContent);
+  drawDualRatingGraph('dualChart', r1, r2, '{{ h1 }}', '{{ h2 }}');
+  drawRadarChart('radarChart', tags, rad1, rad2, '{{ h1 }}', '{{ h2 }}');
+</script>
+{% endif %}
+{% endblock %}

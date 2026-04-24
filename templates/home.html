@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}CPHub — Competitive Programmer's Platform{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="hero-badge">LIVE CF DATA · REAL-TIME STANDINGS</div>
+  <h1>Your Rating Is<br><span class="highlight">Your Identity.</span></h1>
+  <p>The social platform built for competitive programmers. Track CF stats, climb leaderboards, follow top coders.</p>
+  <div class="hero-cta">
+    <a href="{% url 'register' %}" class="btn btn-primary btn-large">Get Started</a>
+    <a href="{% url 'leaderboard' %}" class="btn btn-outline btn-large">View Leaderboard</a>
+  </div>
+</section>
+
+<div class="stats-strip">
+  <div class="stat-item"><span class="stat-number">1,200+</span><span class="stat-label">Registered Coders</span></div>
+  <div class="stat-item"><span class="stat-number">340+</span><span class="stat-label">Universities</span></div>
+  <div class="stat-item"><span class="stat-number">50k+</span><span class="stat-label">Problems Solved</span></div>
+  <div class="stat-item"><span class="stat-number">900+</span><span class="stat-label">Contests Tracked</span></div>
+</div>
+
+<section class="features">
+  <div class="section-label">// FEATURES</div>
+  <h2 class="section-title">Everything a CP coder needs.</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">⚡</span>
+      <h3>Live CF Data</h3>
+      <p>Connect your Codeforces handle. Your profile auto-populates with rating, rank, contest history, and solved stats.</p>
+      <span class="feature-tag">CF API</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🏆</span>
+      <h3>Leaderboard</h3>
+      <p>Global ranking, following-only standing, and university-filtered leaderboard with live rank change indicators.</p>
+      <span class="feature-tag">REAL-TIME</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">⚔️</span>
+      <h3>Compare Any Two</h3>
+      <p>Side-by-side stats, dual rating graph, tag radar chart, and head-to-head results across shared contests.</p>
+      <span class="feature-tag">ANALYTICS</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔔</span>
+      <h3>Follow & Notify</h3>
+      <p>Follow coders you admire. Get notified when they compete, gain rating, or hit a new milestone.</p>
+      <span class="feature-tag">SOCIAL</span>
+    </div>
+  </div>
+</section>
+
+<section class="compare-section">
+  <div class="compare-inner">
+    <div>
+      <div class="section-label">// COMPARE</div>
+      <h2 class="section-title">Head-to-head.<br>Any two handles.</h2>
+      <p class="compare-desc">Pick any two Codeforces handles and instantly see who's stronger — rating, problems, tag mastery, and shared contest results.</p>
+      <br>
+      <a href="{% url 'compare' %}" class="btn btn-primary">Try Compare →</a>
+    </div>
+    <div class="compare-card">
+      <div class="compare-card-header">
+        <div class="avatar avatar-a">T</div>
+        <div><div class="compare-handle">tourist</div><div class="compare-rank">Legendary Grandmaster</div></div>
+        <div class="vs-label">vs</div>
+        <div class="avatar avatar-b">U</div>
+        <div><div class="compare-handle">Um_nik</div><div class="compare-rank">Grandmaster</div></div>
+      </div>
+      <div class="compare-row"><span class="label">Max Rating</span><span class="val-a">3979</span><span class="val-b">3208</span></div>
+      <div class="compare-row"><span class="label">Contests</span><span class="val-a">347</span><span class="val-b">189</span></div>
+      <div class="compare-row"><span class="label">Problems Solved</span><span class="val-a">4,200+</span><span class="val-b">1,840</span></div>
+      <div class="compare-row"><span class="label">Best Rank</span><span class="val-a">#1</span><span class="val-b">#23</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <div class="logo">CP<span>Hub</span></div>
+    <div class="footer-copy">© 2025 — Built for competitive programmers, by competitive programmers.</div>
+  </div>
+  <ul class="footer-links">
+    <li><a href="#">About</a></li>
+    <li><a href="#">GitHub</a></li>
+    <li><a href="#">API</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</footer>
+
+{% endblock %}

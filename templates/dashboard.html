@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — CPHub{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrap">
+
+  <div class="dashboard-header">
+    <div>
+      <h1>Hey, <span class="highlight">{{ request.user.username }}</span> 👋</h1>
+      <p class="dashboard-sub">
+        {% if cf_data %}{{ profile.cf_handle }} · {{ cf_data.rank|title }}
+        {% else %}Connect your Codeforces handle to get started.{% endif %}
+      </p>
+    </div>
+    <div class="dashboard-actions">
+      <a href="{% url 'user_profile' request.user.username %}" class="btn btn-outline">My Profile</a>
+      <a href="{% url 'edit_profile' %}" class="btn btn-outline">Edit Profile</a>
+      {% if profile.cf_handle %}
+        <a href="{% url 'sync_cf' %}" class="btn btn-primary">↻ Sync CF</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+
+  {% if cf_data %}
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-card-label">Current Rating</span>
+      <span class="stat-card-value primary">{{ cf_data.current_rating }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-card-label">Max Rating</span>
+      <span class="stat-card-value cyan">{{ cf_data.max_rating }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-card-label">Problems Solved</span>
+      <span class="stat-card-value">{{ cf_data.problems_solved }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-card-label">Contests</span>
+      <span class="stat-card-value">{{ cf_data.contests }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-card-label">Rank</span>
+      <span class="stat-card-value">{{ cf_data.rank|title }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-card-label">Max Rank</span>
+      <span class="stat-card-value">{{ cf_data.max_rank|title }}</span>
+    </div>
+  </div>
+
+  {% if history %}
+  <div class="section-label" style="margin-bottom:16px;">// RECENT CONTESTS</div>
+  <table class="lb-table">
+    <thead>
+      <tr><th>Contest</th><th>Rank</th><th>Change</th><th>New Rating</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      {% for c in history %}
+      <tr>
+        <td style="max-width:300px;">{{ c.contest_name }}</td>
+        <td><span class="rank-num">#{{ c.rank }}</span></td>
+        <td>{% if c.change >= 0 %}<span class="delta-up">▲ +{{ c.change }}</span>{% else %}<span class="delta-down">▼ {{ c.change }}</span>{% endif %}</td>
+        <td><span class="rating-val primary">{{ c.new_rating }}</span></td>
+        <td style="color:var(--muted);font-size:12px;">{{ c.date|date:"M d, Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <p>No CF data yet. Set your Codeforces handle to get started.</p>
+    <a href="{% url 'edit_profile' %}" class="btn btn-primary">Set CF Handle</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

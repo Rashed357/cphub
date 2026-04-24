@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}CPHub{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <nav>
+    <a href="{% url 'home' %}" class="logo">CP<span>Hub</span></a>
+    <ul class="nav-links">
+      <li><a href="{% url 'home' %}">Home</a></li>
+      <li><a href="{% url 'leaderboard' %}">Leaderboard</a></li>
+      <li><a href="{% url 'compare' %}">Compare</a></li>
+    </ul>
+    <div class="nav-right">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'notifications' %}" class="notif-bell">
+          🔔
+          {% if notif_count %}
+            <span class="notif-badge">{{ notif_count }}</span>
+          {% endif %}
+        </a>
+        <div class="nav-buttons">
+          <a href="{% url 'dashboard' %}" class="btn btn-outline">Dashboard</a>
+          <a href="{% url 'logout' %}" class="btn btn-primary">Logout</a>
+        </div>
+      {% else %}
+        <div class="nav-buttons">
+          <a href="{% url 'login' %}" class="btn btn-outline">Login</a>
+          <a href="{% url 'register' %}" class="btn btn-primary">Register</a>
+        </div>
+      {% endif %}
+    </div>
+  </nav>
+  <div class="page">
+    {% block content %}{% endblock %}
+  </div>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
