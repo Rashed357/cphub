@@ -279,9 +279,9 @@ All CF API responses are cached for **1 hour** using Django's cache framework. T
 
 Built by a competitive programmer, for competitive programmers.
 
-- Codeforces: [your_cf_handle](https://codeforces.com/profile/your_cf_handle)
-- GitHub: [yourusername](https://github.com/yourusername)
-- LinkedIn: [yourname](https://linkedin.com/in/yourname)
+- Codeforces: [Rashed_Raiyan_](https://codeforces.com/profile/Rashed_Raiyan_)
+- GitHub: [Rashed357](https://github.com/Rashed357)
+- LinkedIn: [Rashed Raiyan](https://www.linkedin.com/in/rashed-raiyan/)
 
 ---
 
